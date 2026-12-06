@@ -4706,7 +4706,7 @@ var LANES = [
  {id:&#x27;A02&#x27;, name:&#x27;progress&#x27;, segs:[[START,13,&#x27;idle&#x27;],[13,21,&#x27;working&#x27;],[21,43,&#x27;waiting for ack&#x27;],[43,49,&#x27;working&#x27;],[49,END,&#x27;complete&#x27;]]},
  {id:&#x27;A01&#x27;, name:&#x27;history&#x27;, segs:[[START,16,&#x27;empty&#x27;],[16,47,&#x27;v1 · 2 messages&#x27;],[47,END,&#x27;v2 · 4 messages&#x27;]]},
  {id:&#x27;C03&#x27;, name:&#x27;message queue&#x27;, chan:true},
- {id:&#x27;O02&#x27;, name:&#x27;scheduler&#x27;, segs:[[START,11.5,&#x27;superstep 1&#x27;],[11.5,25.5,&#x27;superstep 2&#x27;],[25.5,41.5,&#x27;superstep 3&#x27;],[41.5,END,&#x27;superstep 4&#x27;]], thin:true},
+ {id:&#x27;O02&#x27;, name:&#x27;scheduler&#x27;, segs:[[START,12,&#x27;superstep 1&#x27;],[12,26,&#x27;superstep 2&#x27;],[26,42,&#x27;superstep 3&#x27;],[42,END,&#x27;superstep 4&#x27;]], thin:true},
  {id:&#x27;A02&#x27;, name:&#x27;progress&#x27;, who:&#x27;B&#x27;, segs:[[START,2,&#x27;idle&#x27;],[2,8,&#x27;working&#x27;],[8,27,&#x27;waiting for message&#x27;],[27,38,&#x27;working&#x27;],[38,END,&#x27;complete&#x27;]]},
  {id:&#x27;A01&#x27;, name:&#x27;history&#x27;, who:&#x27;B&#x27;, segs:[[START,5,&#x27;empty&#x27;],[5,32,&#x27;v1 · 2 messages&#x27;],[32,END,&#x27;v2 · 4 messages&#x27;]]}
 ];
@@ -4896,7 +4896,7 @@ var VAL = {P01:&#x27;Qwen3-0.6B, pinned&#x27;, P02:&#x27;greedy decoding, up to 
 function anyOpenCfg(){ return Object.keys(OPEN).some(function(k){ return OPEN[k]; }); }
 function setAll(v){ Object.keys(OPEN).forEach(function(k){ OPEN[k] = v; }); draw(); }
 function draw(){
-  var wall = document.getElementById(&#x27;wall&#x27;); wall.innerHTML = &#x27;&#x27;;
+  var wall = document.getElementById(&#x27;wall&#x27;); wall.innerHTML = &#x27;&#x27;; var STARTS = [];
   var left = anyOpenCfg() ? 560 : 360, dx = 15.5, top = 56, lh = 46;
   var W = left + END * dx + 30, H = top + LANES.length * lh + 58;
   var svg = el(&#x27;svg&#x27;, {viewBox:&#x27;0 0 &#x27; + W + &#x27; &#x27; + H, style:&#x27;display:block;width:100%;min-width:&#x27; + Math.min(Math.round(W * 0.78), 860) + &#x27;px;height:auto&#x27;}, wall);
@@ -4914,11 +4914,12 @@ function draw(){
     else el(&#x27;text&#x27;, {x:bx + 12, y:h0, fill:e[4], &#x27;font-size&#x27;:13, &#x27;font-weight&#x27;:800}, svg, e[2]);
     el(&#x27;text&#x27;, {x:bx + 12, y:two ? hy + 18 : hy + 11, fill:e[4], &#x27;font-size&#x27;:9.5, &#x27;font-weight&#x27;:600, &#x27;letter-spacing&#x27;:&#x27;.03em&#x27;}, svg, e[3].toUpperCase());
   });
-  el(&#x27;rect&#x27;, {x:X(CUT + 1.5), y:top - 14, width:X(END) - X(CUT + 1.5), height:H - top - 18, fill:&#x27;#2e8b57&#x27;, &#x27;fill-opacity&#x27;:.07}, svg);
+  for (var gx = 5; gx &lt;= 50; gx += 5) el(&#x27;line&#x27;, {x1:X(gx), y1:top - 10, x2:X(gx), y2:H - 34, stroke:&#x27;#d5dbe3&#x27;, &#x27;stroke-width&#x27;:1, &#x27;stroke-dasharray&#x27;:&#x27;2 3&#x27;}, svg);
+  el(&#x27;rect&#x27;, {x:X(CUT + 2), y:top - 14, width:X(END) - X(CUT + 2), height:H - top - 18, fill:&#x27;#2e8b57&#x27;, &#x27;fill-opacity&#x27;:.07}, svg);
   var mk = el(&#x27;g&#x27;, {class:&#x27;mark&#x27;}, svg);
   el(&#x27;line&#x27;, {x1:X(CUT), y1:top - 26, x2:X(CUT), y2:H - 42, stroke:&#x27;#a33a3a&#x27;, &#x27;stroke-width&#x27;:2, &#x27;stroke-dasharray&#x27;:&#x27;5 4&#x27;}, mk);
   el(&#x27;text&#x27;, {x:X(CUT) + 4, y:top - 32, &#x27;text-anchor&#x27;:&#x27;end&#x27;, fill:&#x27;#a33a3a&#x27;}, mk, &#x27;▼ checkpoint saved (event &#x27; + CUT + &#x27;)&#x27;);
-  el(&#x27;text&#x27;, {x:X(CUT + 1.5) + 4, y:top - 32, fill:&#x27;var(--ok)&#x27;}, mk, &#x27;fresh processes restore it: E5-R1, E5-R2 ▶&#x27;);
+  el(&#x27;text&#x27;, {x:X(CUT + 2) + 4, y:top - 32, fill:&#x27;var(--ok)&#x27;}, mk, &#x27;fresh processes restore it: E5-R1, E5-R2 ▶&#x27;);
   // ticks
   // axis: a tick for every recorded event, numbers every five, and a dot for each key event (tap to jump)
   var ay = H - 30;
@@ -4974,14 +4975,15 @@ function draw(){
     L.segs.forEach(function(s){
       var c = L.thin ? (s[0] &lt; CUT + 1 ? &#x27;ref&#x27; : &#x27;ok&#x27;) : cond(s[0], s[1]), h = L.thin ? 8 : 16;
       if (!L.thin &amp;&amp; s[0] &lt;= CUT &amp;&amp; s[1] &gt; CUT + 1){ // split at the checkpoint: carried part
-        seg(i, L, s[0], CUT + 0.5, s[2], cond(s[0], CUT), h); seg(i, L, CUT + 0.5, s[1], s[2], &#x27;carry&#x27;, h, true);
+        seg(i, L, s[0], CUT, s[2], cond(s[0], CUT), h); seg(i, L, CUT, s[1], s[2], &#x27;carry&#x27;, h, true);
       } else seg(i, L, s[0], s[1], s[2], c, h);
     });
   });
   function seg(i, L, a, b, lab, c, h, carried){
     if (b - a &lt; 0.3) return;
     var g = el(&#x27;g&#x27;, {class:&#x27;seg&#x27;, tabindex:0}, svg);
-    el(&#x27;rect&#x27;, {x:X(a) + 1, y:Y(i) - h / 2, width:X(b) - X(a) - 2, height:h, rx:h / 2, fill:COL[c]}, g);
+    el(&#x27;rect&#x27;, {x:X(a) + 1, y:Y(i) - h / 2, width:X(b) - X(a) - 2, height:h, rx:3, fill:COL[c]}, g);
+    STARTS.push({at:a, y:Y(i) - h / 2, w:X(b) - X(a) - 2, h:h, fill:COL[c]});
     if (!L.thin &amp;&amp; X(b) - X(a) &gt; lab.length * 5.6 + 8) el(&#x27;text&#x27;, {x:X(a) + 8, y:Y(i) + 4, class:&#x27;seglab&#x27;}, g, lab);
     if (L.thin) el(&#x27;text&#x27;, {x:X(a) + 4, y:Y(i) - 8, class:&#x27;band&#x27;}, g, lab);
     g.addEventListener(&#x27;click&#x27;, function(){ showSeg(L, a, b, lab, c, carried); });
@@ -5000,14 +5002,16 @@ function draw(){
     var c = cond(m[0], m[2]);
     var x0 = X(m[0]), x1 = X(m[1]), x2 = X(m[2]), yc = Y(ci);
     var g = el(&#x27;g&#x27;, {class:&#x27;seg&#x27;, tabindex:0}, svg);
-    el(&#x27;path&#x27;, {d:&#x27;M&#x27; + x0 + &#x27; &#x27; + Y(m[3]) + &#x27; C&#x27; + x0 + &#x27; &#x27; + yc + &#x27; &#x27; + x0 + &#x27; &#x27; + yc + &#x27; &#x27; + (x0 + 8) + &#x27; &#x27; + yc, class:&#x27;xing&#x27;}, g);
+    el(&#x27;line&#x27;, {x1:x0, y1:Y(m[3]), x2:x0, y2:yc, class:&#x27;xing&#x27;}, g);
     if (m[0] &lt;= CUT &amp;&amp; m[1] &gt; CUT){
-      el(&#x27;rect&#x27;, {x:x0 + 8, y:yc - 7, width:X(CUT + 0.5) - x0 - 8, height:14, rx:7, fill:COL.ref}, g);
-      el(&#x27;rect&#x27;, {x:X(CUT + 0.5), y:yc - 7, width:x1 - X(CUT + 0.5), height:14, rx:7, fill:COL.carry}, g);
-    } else el(&#x27;rect&#x27;, {x:x0 + 8, y:yc - 7, width:Math.max(x1 - x0 - 8, 6), height:14, rx:7, fill:COL[c]}, g);
-    el(&#x27;path&#x27;, {d:&#x27;M&#x27; + x1 + &#x27; &#x27; + yc + &#x27; C&#x27; + (x1 + 6) + &#x27; &#x27; + yc + &#x27; &#x27; + x1 + &#x27; &#x27; + Y(m[4]) + &#x27; &#x27; + (x1 + 6) + &#x27; &#x27; + Y(m[4]), class:&#x27;xing&#x27;, &#x27;marker-end&#x27;:&#x27;&#x27;}, g);
-    el(&#x27;circle&#x27;, {cx:x1 + 6, cy:Y(m[4]), r:3.5, fill:&#x27;var(--msg)&#x27;}, g);
-    if (x1 - x0 &gt; 60) el(&#x27;text&#x27;, {x:x0 + 14, y:yc + 4, class:&#x27;seglab&#x27;}, g, m[6]);
+      el(&#x27;rect&#x27;, {x:x0 + 1, y:yc - 7, width:X(CUT) - x0 - 2, height:14, rx:3, fill:COL.ref}, g);
+      el(&#x27;rect&#x27;, {x:X(CUT) + 1, y:yc - 7, width:x1 - X(CUT) - 2, height:14, rx:3, fill:COL.carry}, g);
+      STARTS.push({at:CUT, y:yc - 7, w:x1 - X(CUT) - 2, h:14, fill:COL.carry});
+    } else { el(&#x27;rect&#x27;, {x:x0 + 1, y:yc - 7, width:Math.max(x1 - x0 - 2, 4), height:14, rx:3, fill:COL[c]}, g);
+      STARTS.push({at:m[0], y:yc - 7, w:Math.max(x1 - x0 - 2, 4), h:14, fill:COL[c]}); }
+    el(&#x27;line&#x27;, {x1:x1, y1:yc, x2:x1, y2:Y(m[4]) + (Y(m[4]) &gt; yc ? -4 : 4), class:&#x27;xing&#x27;}, g);
+    el(&#x27;circle&#x27;, {cx:x1, cy:Y(m[4]), r:3.5, fill:&#x27;var(--msg)&#x27;}, g);
+    if (x1 - x0 &gt; 60) el(&#x27;text&#x27;, {x:x0 + 6, y:yc + 4, class:&#x27;seglab&#x27;}, g, m[6]);
     else el(&#x27;text&#x27;, {x:x0 - 2, y:yc - 11, class:&#x27;seglab dark&#x27;}, g, m[6]);
     g.addEventListener(&#x27;click&#x27;, function(){ showMsg(m); });
   });
@@ -5015,7 +5019,7 @@ function draw(){
   if (STEP &gt;= 0){
     var st = STEPS[STEP], px = st.at ? X(st.at) : X(START) - 4 - dx / 2;
     setTimeout(function(){ var k = svg.getBoundingClientRect().width / W; if (wall.scrollWidth &gt; wall.clientWidth) wall.scrollLeft = px * k - wall.clientWidth * 0.6; }, 0);
-    el(&#x27;rect&#x27;, {x:px + dx / 2, y:top - 14, width:X(END) + 10 - px - dx / 2, height:H - top - 18, fill:&#x27;#fbfcfd&#x27;, &#x27;fill-opacity&#x27;:.78, &#x27;pointer-events&#x27;:&#x27;none&#x27;}, svg);
+    el(&#x27;rect&#x27;, {x:px, y:top - 14, width:X(END) + 10 - px, height:H - top - 18, fill:&#x27;#fbfcfd&#x27;, &#x27;fill-opacity&#x27;:.78, &#x27;pointer-events&#x27;:&#x27;none&#x27;}, svg);
     if (st.at){ el(&#x27;line&#x27;, {x1:px, y1:top - 20, x2:px, y2:H - 42, stroke:&#x27;var(--ink)&#x27;, &#x27;stroke-width&#x27;:2.2, &#x27;pointer-events&#x27;:&#x27;none&#x27;}, svg);
       el(&#x27;circle&#x27;, {cx:px, cy:top - 20, r:5, fill:&#x27;var(--ink)&#x27;}, svg); }
     (st.lanes || []).forEach(function(i){ el(&#x27;rect&#x27;, {x:left - 186, y:Y(i) - lh / 2 + 5, width:6, height:lh - 10, rx:2, fill:&#x27;var(--ink)&#x27;}, svg); });
