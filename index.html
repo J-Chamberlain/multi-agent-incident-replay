@@ -817,7 +817,7 @@ function card(){
     '<button class="nb next" id="nnext"' + (next ? '' : ' disabled') + ' aria-label="Next' + (next ? ': ' + esc(next.nav) : '') + '">Next ▶</button>' +
     '<span class="stepct" aria-label="Step ' + (cur.i + 1) + ' of ' + GUIDED + '">' + (cur.i + 1) + ' of ' + GUIDED + '</span>';
   var turnInfo = '<span class="cnt turninfo"><span class="sw"></span>Turn ' + cur.open + ' · <span style="color:' + AG[t.actor] + '">' + esc(t.actor) + '</span>' + '</span>';
-  $('ttld').innerHTML = '<span>' + (cur.intro && cur.full && !cur.free ? '<span class="introhint">Click Next to walk through</span>' : '<button class="link" id="nall">' + (cur.full ? 'Resume the walkthrough' : 'Show the full window') + '</button>') + '</span>' + '<span class="rgrp">' + turnInfo +
+  $('ttld').innerHTML = '<span>' + (cur.intro && cur.full && !cur.free ? '<span class="introhint">Click Next to walk through</span>' : '') + '</span>' + '<span class="rgrp">' + turnInfo +
     '<span class="turnhint"><svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="#fff" stroke="#1d2430" stroke-width="1.6"/></svg>Select a turn to see what happened in it</span></span>';
   var evl = c.ev.map(function(e, i){ var st = (cur.free || !s.edit) ? e.st : (T(s.edit, cur.open).ev[i] ? T(s.edit, cur.open).ev[i].st : e.st);
     return '<li><span class="num" style="border-color:' + evCol(e, c.actor) + ';color:' + evCol(e, c.actor) + '">' + (i + 1) + '</span><span>' + esc(evLabel(e)) + tagOf(st) + '</span></li>'; }).join('');
@@ -849,7 +849,6 @@ function card(){
     '';
   var q = function(sel){ return n.querySelector(sel); };
   $('nprev').onclick = function(){ go(-1); }; if ($('nnext')) $('nnext').onclick = function(){ go(1); };
-  if ($('nall')) $('nall').onclick = function(){ cur.intro = false; cur.full = !cur.full; draw(); card(); };
   if (SHOW_FLOW && hasCall) q('#nflow').onclick = function(){ selCall = cur.open; draw(); showCall(cur.open); };
   if (cur.free) q('#back2path').onclick = function(){ goStop(cur.i); };
   if (s.es3){
