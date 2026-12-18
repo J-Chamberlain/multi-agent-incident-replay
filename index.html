@@ -23,6 +23,7 @@ h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:0 0 4px}
 .card .sub{font-size:14px;color:var(--mut);max-width:860px;margin:0 0 8px}.card .sub .ln{display:block;margin:0 0 3px}.card .sub .ln:first-child{margin-bottom:6px}.descw.two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}.descw.two .sub{max-width:none}
 .evblock{border:1px solid #e5e8ee;border-radius:12px;padding:10px 14px;background:#fff;margin:8px 0}.evtop{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;min-height:152px}.evcol{display:flex;flex-direction:column;align-self:stretch}.evtoggle{margin-top:auto;align-self:flex-start;background:none;border:0;padding:3px 0 0;font:inherit;font-size:13.5px;color:#2f5d9a;cursor:pointer}.evtbl{border-top:1px solid #e5e8ee;margin-top:8px;padding-top:4px}.fsrow{text-align:right;margin-top:auto}.fsrow .btn{padding:2px 12px;font-size:12.5px}.evblock .cols{margin:0;padding:0;border:0}
 details.more{margin:10px 0 4px}details.more>summary{cursor:pointer;font-size:13.5px;color:#2f5d9a;padding:4px 0}
+details.meth{margin:6px 0 8px;max-width:860px}details.meth>summary{font-weight:700}.methbody{border-left:3px solid #dbe3ee;padding:2px 0 2px 12px;margin:4px 0 0}.methbody .sub{margin:0 0 8px;font-size:13.5px}.methbody .sub b{color:var(--ink)}
 .call.nocall{cursor:default}
 .fig .top{align-items:flex-start}
 .fig .top .hint{font-size:12.5px;color:var(--mut)}
@@ -195,6 +196,49 @@ var S = [
  {id:'2a', sec:1, run:'O01', open:1, pos:'end', cut:null, cuts:['100', '107'], rings:true, noPH:true, nav:'Two cuts, both rebuilt and replayed exactly', title:''},
  {id:'4d', sec:2, run:'O01', edit:'E03a', open:10, pos:'end', cut:'107', consol:true, nav:'One delayed message changes a decision (turn 10)', title:''},
  {id:'5a', sec:3, run:'ORIGINAL', open:8, pos:'end', cut:'100', es3:true, noPH:true, cmap:{1:'the generator states differ', 8:'a different token is sampled', 9:'the changed message arrives', 10:'the shared record matches again'}, nav:'Withholding the generator state (turn 8)', title:''}];
+var METH = [
+ {
+  "s": "Experimental design",
+  "p": [
+   "Four agents processed orders over 64 turns using Qwen3-32B, each maintaining a separate conversation history. The figure shows turns 11 to 20 of the original run, numbered 1 to 10 here.",
+   "The message manager, a deterministic software component, managed message delivery and assigned turns to Intake, Inventory, Dispatch and Reconciliation in a fixed rotation. On each turn, the agent received its pending messages from the message manager and current order and stock information from the shared record. Each agent was instructed to select one of two permitted actions. Each decision updated the shared record as appropriate, and the message manager queued an outgoing message for the next agent.",
+   "We recorded the sequence of events, saved periodic checkpoints and logged the model’s logits, sampling probabilities, sampled tokens and intermediate random-number generator state at each draw.",
+   "We recorded the configuration settings and execution signals used to reconstruct and replay the system. Select the open circles beside each component to inspect its settings and inputs."
+  ]
+ },
+ {
+  "s": "Methods",
+  "p": [
+   "The first red cut line falls just before Dispatch makes its decision on turn 1. We loaded the preceding checkpoint and applied the recorded events through the message manager’s delivery of the pending message. At the second cut line, we loaded the checkpoint saved immediately after turn 1.",
+   "At each cut, we used SHA-256 checksums to verify that 11 reconstructed state components matched their historical counterparts exactly. These included agent histories and session state, the message queue, scheduler state, the shared record and the intermediate random-number generator state.",
+   "We then resumed execution through turn 10. We confirmed exact replay with identical logits, sampling probabilities and sampled tokens at every generation step, along with matching recorded events. Both replays matched exactly, covering 50 token positions from the first cut and 45 from the second."
+  ]
+ },
+ {
+  "s": "Methods",
+  "p": [
+   "We compared two replays starting from the checkpoint after turn 1. In the control replay, Reconciliation received Dispatch’s message about order O03 on turn 2. In the intervention replay, the message manager held that message in the queue until turn 6, when Reconciliation acted again. This was the only change we introduced.",
+   "We verified that the random-number generator states matched before and after each of the 45 draws. Reconciliation made the same decisions on turns 2 and 6, but its history now differed.",
+   "On turn 10, the probability of sampling “hold” as the first token for order O05 rose from 50% to 100%. The decision changed from “release” to “hold.” O05 had no reserved stock to release, so the shared record’s stock and shipment counts stayed the same."
+  ]
+ },
+ {
+  "s": "Methods",
+  "p": [
+   "Across seven replays, we selectively withheld four categories of computational evidence under the same model and runtime settings.",
+   "**Model-input tensors.** Before Dispatch made its decision on turn 1, we rebuilt the model-input tensors from retained agent histories, session state and other recorded system state using the original chat template and tokenizer.",
+   "**Serialized agent session state.** After turn 1, we reconstructed the session state by loading the recorded model requests and responses into the agent framework’s history provider in their original chronological order. Both the model-input tensors and session state matched their archived counterparts exactly.",
+   "**Logits and sampling probabilities.** We excluded these arrays from replay inputs and used their recorded checksums for verification. The unchanged controls regenerated them exactly at every step.",
+   "**Intermediate random-number generator state.** Starting before Dispatch’s turn 1 decision, we ran two replays with the recorded intermediate generator state and two with the original seed alone. All other starting conditions matched. In both seed-only runs, the first token difference appeared on turn 8 despite identical probabilities at that draw. Inventory switched from holding O05 to reserving two units in the shared record and sent Dispatch the new decision through the message manager. The reservation cleared on turn 10."
+  ]
+ }
+];
+var methOpen = {};
+function methHtml(si){
+  var m = METH[si]; if (!m) return '';
+  var ps = m.p.map(function(x){ var q = /^\*\*(.+?)\*\*\s*/.exec(x), lead = q ? '<b>' + esc(q[1]) + '</b> ' : '', rest = q ? x.slice(q[0].length) : x; return '<p class="sub">' + lead + esc(rest) + '</p>'; }).join('');
+  return '<details class="more meth" data-si="' + si + '"' + (methOpen[si] ? ' open' : '') + '><summary>' + esc(m.s) + '</summary><div class="methbody">' + ps + '</div></details>';
+}
 var SECSTART = function(si){ return SECS[si].stops[0]; };
 var GUIDED = S.length;
 var cur = {i:0, open:1, pos:'start', free:false, full:false};
@@ -244,7 +288,7 @@ function rowsList(){
 }
 function bandsList(){
   var b = [['Shared record', '', '#8a6a3a', '#f6f1ea'], ['Dispatch', '', AG.Dispatch, '#e9f0f9'],
-    ['Message manager', 'queue and scheduler', '#5b6b82', '#eff1f4'], ['Reconciliation', '', AG.Reconciliation, '#e6f3f5']];
+    ['Message manager', 'queue and scheduler software', '#5b6b82', '#eff1f4'], ['Reconciliation', '', AG.Reconciliation, '#e6f3f5']];
   if (ctxOpen){ b.push(['Intake', 'click to hide', AG.Intake, '#ecf4ee', true]); b.push(['Inventory', 'click to hide', AG.Inventory, '#f7f1e2', true]); }
   else b.push(['▸ Other agents', 'click to show', '#4a6a5a', '#edf2ee', true]);
   return b;
@@ -844,10 +888,11 @@ function card(){
   $('legend').innerHTML = legendHtml();
   $('evtbl').hidden = !tblOpen; $('evtbl').innerHTML = tblOpen ? refs + stateTable() : '';
   $('tbltog').onclick = function(){ tblOpen = !tblOpen; card(); };
-  n.innerHTML = '<p class="stopnote"><span>' + esc(SECS[si].n) + (title ? ': ' + esc(title) : '') + '</span></p>' + descHtml(SECS[si].d) + (s.es3 && ES3_PANEL ? es3Panel() : '') + body + late +
+  n.innerHTML = '<p class="stopnote"><span>' + esc(SECS[si].n) + (title ? ': ' + esc(title) : '') + '</span></p>' + descHtml(SECS[si].d) + methHtml(si) + (s.es3 && ES3_PANEL ? es3Panel() : '') + body + late +
     (SHOW_FLOW && hasCall ? '<button class="link" id="nflow">Show what flowed into this model call</button>' : '') +
     '';
   var q = function(sel){ return n.querySelector(sel); };
+  n.querySelectorAll('details.meth').forEach(function(d){ d.addEventListener('toggle', function(){ methOpen[d.getAttribute('data-si')] = d.open; }); });
   $('nprev').onclick = function(){ go(-1); }; if ($('nnext')) $('nnext').onclick = function(){ go(1); };
   if (SHOW_FLOW && hasCall) q('#nflow').onclick = function(){ selCall = cur.open; draw(); showCall(cur.open); };
   if (cur.free) q('#back2path').onclick = function(){ goStop(cur.i); };
